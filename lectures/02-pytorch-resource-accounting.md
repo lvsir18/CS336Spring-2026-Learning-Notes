@@ -21,7 +21,9 @@ PyTorch tensor 可以共享底层 storage。`transpose` 一般修改 stride，�
 
 一个无 bias、SwiGLU decoder block：attention 参数 `4d²`，FFN 参数 `3dd_ff`，两个 RMSNorm 参数 `2d`。若 `d_ff≈8d/3`，主参数合计约 `12d²`。独立 embedding 和 LM head 额外各 `Vd`，深度 `L` 得
 
-$$N≈L(4d^2+3dd_{ff}+2d)+2Vd+d.$$
+```math
+N≈L(4d^2+3dd_{ff}+2d)+2Vd+d.
+```
 
 attention 的两个核心乘法 QKᵀ、PV 前向约 `4B T² d`，全部训练约三倍。长上下文时这项不能被 `6ND` 吸收掉。
 
@@ -37,7 +39,9 @@ FP32 参数 4N byte，梯度 4N，两份 Adam 状态 8N，总计约 16N byte，�
 
 算术强度 `I=FLOPs/bytes_moved`，单位 FLOP/byte。理论吞吐上界
 
-$$P\le\min(P_{peak},\ BW_{memory}\cdot I).$$
+```math
+P\le\min(P_{peak},\ BW_{memory}\cdot I).
+```
 
 FP32 elementwise ReLU 每个元素读 4 byte 写 4 byte，只有约一次比较，I 很低。矩阵乘通过重复利用 tile 数据提高 I。大小相同的操作不一定相同速度：小 matmul 常受 kernel launch 与不足并行度限制，大 matmul 才可能接近 compute-bound。
 

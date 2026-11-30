@@ -17,7 +17,9 @@
 
 典型参数化：
 
-$$L(N,D)=E+A N^{-α}+B D^{-β},\qquad C≈6ND.$$
+```math
+L(N,D)=E+A N^{-α}+B D^{-β},\qquad C≈6ND.
+```
 
 这里 N 是 dense 参数口径、D 是 token 数，不能混用 word 数；C 是理论训练 FLOPs，不是 GPU 小时。不同 tokenizer 导致每 token loss 和 D 同时变化，不能直接把另一种 tokenizer 的系数套过来。attention 长序列、MoE、重计算会使 `6ND` 更粗略。
 
@@ -25,13 +27,23 @@ $$L(N,D)=E+A N^{-α}+B D^{-β},\qquad C≈6ND.$$
 
 令 `D=C/(6N)`，则
 
-$$L(N;C)=E+A N^{-α}+B(6N/C)^β.$$
+```math
+L(N;C)=E+A N^{-α}+B(6N/C)^β.
+```
 
 求导为零：
 
-$$αA N^{-α}=βB(6N/C)^β,$$
-$$N^*(C)=\left(\frac{αA}{βB}\right)^{1/(α+β)}(C/6)^{β/(α+β)},$$
-$$D^*(C)=\left(\frac{βB}{αA}\right)^{1/(α+β)}(C/6)^{α/(α+β)}.$$
+```math
+αA N^{-α}=βB(6N/C)^β,
+```
+
+```math
+N^*(C)=\left(\frac{αA}{βB}\right)^{1/(α+β)}(C/6)^{β/(α+β)},
+```
+
+```math
+D^*(C)=\left(\frac{βB}{αA}\right)^{1/(α+β)}(C/6)^{α/(α+β)}.
+```
 
 因此 N exponent 与 D exponent 相加为 1。α≈β 时，预算扩大 k 倍，两者约扩大 √k；这不是所有模型永远固定 `D=20N` 的证明，比例系数受拟合与目标影响。
 

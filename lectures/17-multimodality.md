@@ -17,7 +17,9 @@
 
 batch中有B组匹配图文 `(I_i,T_i)`，编码后L2归一化为u_i、v_i，logits为 `s_ij=u_iᵀv_j/τ`。图到文和文到图的交叉熵平均：
 
-$$\mathcal L=\frac12\left[-\frac1B\sum_i\log\frac{e^{s_{ii}}}{\sum_j e^{s_{ij}}}-\frac1B\sum_i\log\frac{e^{s_{ii}}}{\sum_j e^{s_{ji}}}\right].$$
+```math
+\mathcal L=\frac12\left[-\frac1B\sum_i\log\frac{e^{s_{ii}}}{\sum_j e^{s_{ij}}}-\frac1B\sum_i\log\frac{e^{s_{ii}}}{\sum_j e^{s_{ji}}}\right].
+```
 
 对角线是正样本，batch内其他pair是负样本。负样本数量/质量、重复caption、false negatives影响训练；分布式all-gather增加候选但需处理梯度与全局label index。temperature决定logit尺度，极小值可能使训练不稳定。
 
@@ -27,7 +29,9 @@ zero-shot分类把类别描述成text prompts，比较图像与各text embedding
 
 SigLIP将每pair看成二元匹配任务，用sign label z_ij∈{−1,+1}：
 
-$$\ell_{ij}=\log(1+e^{-z_{ij}(u_i^\top v_j\,t+b)}).$$
+```math
+\ell_{ij}=\log(1+e^{-z_{ij}(u_i^\top v_j\,t+b)}).
+```
 
 不用每行softmax分母，因此批次组织与负样本扩展方式不同。负样本数量远多于正样本，bias与归一化需要匹配实现；它并不意味着可以完全不考虑batch或样本不平衡。
 

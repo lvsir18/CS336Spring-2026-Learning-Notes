@@ -17,7 +17,9 @@
 
 给定prompt x、response y：
 
-$$\mathcal L_{SFT}=-\frac{\sum_t m_t\log p_\theta(z_{t+1}|z_{\le t})}{\sum_t m_t},\quad z=[x;y].$$
+```math
+\mathcal L_{SFT}=-\frac{\sum_t m_t\log p_\theta(z_{t+1}|z_{\le t})}{\sum_t m_t},\quad z=[x;y].
+```
 
 mask在**label位置**：输入是tokens[:-1]，labels是tokens[1:]，response mask也要shift。若prompt有3 token，首个response token位于原序列index3，那么对应label位置是index2。prompt位置不计算loss不意味着不参与forward，它提供生成响应的上下文。
 
@@ -29,8 +31,10 @@ mask在**label位置**：输入是tokens[:-1]，labels是tokens[1:]，response m
 
 pairwise样本为 `(x,y_w,y_l)`，Bradley-Terry模型：
 
-$$P(y_w\succ y_l|x)=\sigma(r_\phi(x,y_w)-r_\phi(x,y_l)),\quad
-\mathcal L_{RM}=-\log\sigma(r_w-r_l).$$
+```math
+P(y_w\succ y_l|x)=\sigma(r_\phi(x,y_w)-r_\phi(x,y_l)),\quad
+\mathcal L_{RM}=-\log\sigma(r_w-r_l).
+```
 
 只通过差值训练，reward的绝对零点不识别；标注者偏好、任务、位置、长度、tie、噪声都会影响模型。RM不能看成客观真理，holdout应按prompt/来源分离，避免同问题变体泄漏。
 
@@ -40,7 +44,9 @@ AI feedback提高扩展性，但可能继承judge盲区。要独立评估训练�
 
 经典目标为
 
-$$\max_\pi\ E_{x,y\sim\pi}[r(x,y)]-\beta E_x[KL(\pi(\cdot|x)||\pi_{ref}(\cdot|x))].$$
+```math
+\max_\pi\ E_{x,y\sim\pi}[r(x,y)]-\beta E_x[KL(\pi(\cdot|x)||\pi_{ref}(\cdot|x))].
+```
 
 reference限制策略过度偏离。PPO使用rollout旧策略、value function/advantage与clipped ratio更新，通常还包括KL reward shaping、value loss、entropy和训练调度。PPO中的clip不是全局KL硬约束，也不能保证reward model无法被利用。
 
@@ -50,12 +56,19 @@ on-policy采样与反复inner updates之间有版本管理：旧策略概率必�
 
 KL正则目标的最优分布满足
 
-$$\pi^*(y|x)=\frac1{Z(x)}\pi_{ref}(y|x)e^{r(x,y)/\beta},$$
-$$r(x,y)=\beta\log\frac{\pi^*(y|x)}{\pi_{ref}(y|x)}+\beta\log Z(x).$$
+```math
+\pi^*(y|x)=\frac1{Z(x)}\pi_{ref}(y|x)e^{r(x,y)/\beta},
+```
+
+```math
+r(x,y)=\beta\log\frac{\pi^*(y|x)}{\pi_{ref}(y|x)}+\beta\log Z(x).
+```
 
 把reward差值代入偏好模型，Z在同prompt两答案间抵消：
 
-$$\mathcal L_{DPO}=-\log\sigma\left(\beta\left[\log\frac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)}-\log\frac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\right]\right).$$
+```math
+\mathcal L_{DPO}=-\log\sigma\left(\beta\left[\log\frac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)}-\log\frac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\right]\right).
+```
 
 `log π(y|x)`是response token log-prob之和，通常不是长度平均；reference无梯度且固定。用`-logsigmoid`保证数值稳定。chosen和rejected的prompt前缀完全一致时，full-sequence log-likelihood的prompt部分相消，但response mask更直观，模板/BOS差异会破坏抵消。
 

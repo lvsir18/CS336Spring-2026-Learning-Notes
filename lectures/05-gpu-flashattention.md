@@ -37,16 +37,23 @@ Tensor Cores 以规定的矩阵小块与低精度格式执行高吞吐矩阵乘�
 
 对某个 Q block，处理新 K/V block 得分 S。维护每行最大值 m、指数和 ℓ、未归一化输出 u：
 
-$$m'=\max(m,\max_j S_j),\quad \alpha=e^{m-m'},$$
-$$\ell'=\alpha\ell+\sum_j e^{S_j-m'},\quad
-u'=\alpha u+\sum_j e^{S_j-m'}v_j.$$
+```math
+m'=\max(m,\max_j S_j),\quad \alpha=e^{m-m'},
+```
+
+```math
+\ell'=\alpha\ell+\sum_j e^{S_j-m'},\quad
+u'=\alpha u+\sum_j e^{S_j-m'}v_j.
+```
 
 所有 blocks 处理完得 `O=u/ℓ`，`LSE=m+log ℓ`。旧累积必须乘 α，否则换了指数基准后两部分不在同一个尺度。初始 `m=-∞,ℓ=0,u=0`；全被 mask 的行需避免 `-∞-(-∞)` 的 NaN。causal attention 应让每个 query 至少可见自己，并对 padded 行正确屏蔽。
 
 A2 前向保存 Q/K/V、O、LSE，反向用 `P=exp(S-LSE)` 重算概率，避免保存 T² tensor。设 `dP=dO Vᵀ`、`D_i=Σ_k O_ik dO_ik`，则
 
-$$dS_{ij}=P_{ij}(dP_{ij}-D_i),\quad
-dQ=dS K/\sqrt d,\ dK=dS^\top Q/\sqrt d,\ dV=P^\top dO.$$
+```math
+dS_{ij}=P_{ij}(dP_{ij}-D_i),\quad
+dQ=dS K/\sqrt d,\ dK=dS^\top Q/\sqrt d,\ dV=P^\top dO.
+```
 
 D 可以用 O 和上游梯度直接得到，这使反向仍能分块而不物化全矩阵。
 

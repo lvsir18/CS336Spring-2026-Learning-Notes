@@ -13,8 +13,10 @@ state是prompt与当前prefix，action是下一个token，policy是LM next-token
 
 目标 `J(θ)=E_{y~πθ}[r(y)]`，利用log derivative：
 
-$$\nabla J=E[r(y)\nabla\log\pi_\theta(y|x)]
-=E[r(y)\sum_t\nabla\log\pi_\theta(y_t|x,y_{<t})].$$
+```math
+\nabla J=E[r(y)\nabla\log\pi_\theta(y|x)]
+=E[r(y)\sum_t\nabla\log\pi_\theta(y_t|x,y_{<t})].
+```
 
 REINFORCE loss可用 `−r Σlogπ`。若baseline b(x)不依赖当前action，期望梯度不变并可减方差。batch内包含自身reward的group baseline与std normalization会引入更细的有限样本/加权效应，不能把所有GRPO归一化都称为无偏方差缩减。
 
@@ -22,7 +24,9 @@ REINFORCE loss可用 `−r Σlogπ`。若baseline b(x)不依赖当前action，�
 
 每prompt采G个response，reward `r_i`：
 
-$$\bar r=\frac1G\sum_i r_i,\quad A_i=\frac{r_i-\bar r}{s_r+\epsilon}.$$
+```math
+\bar r=\frac1G\sum_i r_i,\quad A_i=\frac{r_i-\bar r}{s_r+\epsilon}.
+```
 
 无需训练value model，降低额外状态。二元reward下，全部成功或全部失败的group在mean-baseline下advantage为0，没有相对梯度；需要跟踪zero-variance group fraction。增G可能提高发现成功答案概率，但也增加rollout成本，不能只看每步reward。
 
@@ -32,11 +36,15 @@ std normalization会改变不同问题权重。二元reward的std在中等成功
 
 on-policy采样后立即更新，可用 `−A logπ` surrogate，在采样点有正确policy gradient。反复利用同rollout时，重要性比
 
-$$ρ_{it}=e^{\log\pi_\theta(y_{it}|prefix)-\log\pi_{old}(y_{it}|prefix)}.$$
+```math
+ρ_{it}=e^{\log\pi_\theta(y_{it}|prefix)-\log\pi_{old}(y_{it}|prefix)}.
+```
 
 PPO/GRPO clip surrogate：
 
-$$\ell_{it}=-\min(ρ_{it}A_i,\ \mathrm{clip}(ρ_{it},1-ε,1+ε)A_i).$$
+```math
+\ell_{it}=-\min(ρ_{it}A_i,\ \mathrm{clip}(ρ_{it},1-ε,1+ε)A_i).
+```
 
 A为负时min方向仍不变；手工把所有超范围ratio loss直接设0会错误。old log-probs在更新前冻结；如果每次重算old=current，ratio恒1但梯度路径不一定正确，算法已不是off-policy目标。
 

@@ -13,8 +13,10 @@ CS336 的主线是把文本、算力、参数与评价组成一个闭环：先�
 
 语言模型建模的是
 
-$$p_\theta(x_{1:T})=\prod_{t=1}^T p_\theta(x_t\mid x_{<t}),\qquad
-\mathcal L=-\frac1T\sum_t\log p_\theta(x_t\mid x_{<t}).$$
+```math
+p_\theta(x_{1:T})=\prod_{t=1}^T p_\theta(x_t\mid x_{<t}),\qquad
+\mathcal L=-\frac1T\sum_t\log p_\theta(x_t\mid x_{<t}).
+```
 
 这是 teacher forcing：训练时已知历史真实 token，一次并行计算所有位置；生成时历史包含自己刚刚采样的结果，只能逐步推进。预训练损失降低并不直接保证聊天质量，这个区分贯穿后续评估与后训练。
 

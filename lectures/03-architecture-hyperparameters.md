@@ -11,8 +11,10 @@
 
 令输入 `X∈R^{B×T×d}`，课程实现使用 prenorm：
 
-$$U=X+\mathrm{Attention}(\mathrm{RMSNorm}(X)),\quad
-Y=U+\mathrm{SwiGLU}(\mathrm{RMSNorm}(U)).$$
+```math
+U=X+\mathrm{Attention}(\mathrm{RMSNorm}(X)),\quad
+Y=U+\mathrm{SwiGLU}(\mathrm{RMSNorm}(U)).
+```
 
 模型末尾再做 final norm 与 vocab 投影。残差流提供接近恒等的梯度通道：对 `x+f(x)`，Jacobian 是 `I+J_f`。postnorm 则把 norm 放到残差相加后，梯度每层都穿过归一化 Jacobian；深层训练的稳定性与初始化/warmup 会更敏感。prenorm 是常见经验选择，并不意味着所有 postnorm 变体都不可训练。讲义还讨论非残差 postnorm 与 double norm，阅读时应画出 norm 具体位置。
 
@@ -20,14 +22,18 @@ Y=U+\mathrm{SwiGLU}(\mathrm{RMSNorm}(U)).$$
 
 LayerNorm 用 `(x-mean)/sqrt(var+eps)`；RMSNorm 为
 
-$$\mathrm{RMSNorm}(x)_i=g_i\frac{x_i}{\sqrt{\frac1d\sum_jx_j^2+\epsilon}}.$$
+```math
+\mathrm{RMSNorm}(x)_i=g_i\frac{x_i}{\sqrt{\frac1d\sum_jx_j^2+\epsilon}}.
+```
 
 RMSNorm 不减均值，少做一组 reduction；实践常用 FP32 算平方、均值和 rsqrt，再转回 compute dtype。参数只有每特征一个 gain。eps 必须加在平方根内部；在外部加会改变小输入时行为。bias 不是数学上必须删除，现代一些模型去掉线性层 bias 是简化设计与性能经验，应以实际 config 为准。
 
 ## 3. SwiGLU 为什么有三个矩阵
 
-$$\mathrm{SwiGLU}(x)=W_2\big[\mathrm{SiLU}(W_1x)\odot(W_3x)\big],\quad
-\mathrm{SiLU}(z)=z\sigma(z).$$
+```math
+\mathrm{SwiGLU}(x)=W_2\big[\mathrm{SiLU}(W_1x)\odot(W_3x)\big],\quad
+\mathrm{SiLU}(z)=z\sigma(z).
+```
 
 `W1,W3: d→d_ff`，`W2: d_ff→d`，主参数 `3dd_ff`。普通两层 FFN 的参数 `2d(4d)=8d²`；令 gated FFN 保持相近参数，可取 `d_ff≈8d/3`，再向硬件友好的倍数对齐。因此“FFN 默认 4d”不能直接移植到 SwiGLU。
 
@@ -37,9 +43,11 @@ $$\mathrm{SwiGLU}(x)=W_2\big[\mathrm{SiLU}(W_1x)\odot(W_3x)\big],\quad
 
 对相邻二维特征 `(x_{2i},x_{2i+1})`，位置 p 的旋转为
 
-$$R_i(p)=\begin{bmatrix}\cos(p\omega_i)&-\sin(p\omega_i)\\
+```math
+R_i(p)=\begin{bmatrix}\cos(p\omega_i)&-\sin(p\omega_i)\\
 \sin(p\omega_i)&\cos(p\omega_i)\end{bmatrix},\quad
-\omega_i=\theta^{-2i/d_h}.$$
+\omega_i=\theta^{-2i/d_h}.
+```
 
 Q、K 分别旋转后，点积 `qᵀR(p)ᵀR(s)k=qᵀR(s-p)k`，所以位置通过相对距离进入注意力分数。V 通常不旋转。A1 用相邻 pair；某些实现采用前后半维配对，两者有对应排列，但直接混用 checkpoint 会错误。
 
@@ -49,7 +57,9 @@ RoPE 保留向量范数，却不自动保证长上下文外推。训练长度、
 
 MHA 每个 Q head 对应独立 KV head；MQA 所有 Q heads 共享一个 KV；GQA 介于两者。其主要收益是减少生成时 KV cache 与读带宽：
 
-$$M_{KV}=2\cdot B\cdot L\cdot T\cdot h_{kv}\cdot d_h\cdot bytes.$$
+```math
+M_{KV}=2\cdot B\cdot L\cdot T\cdot h_{kv}\cdot d_h\cdot bytes.
+```
 
 例如 `L=32,T=8192,B=1,h_kv=8,d_h=128`、BF16，KV 约 1 GiB；若 KV heads 为 32，则约 4 GiB。Q heads 不必减少，因此不能把 KV 参数减少比例直接当作全模型计算减少比例。
 

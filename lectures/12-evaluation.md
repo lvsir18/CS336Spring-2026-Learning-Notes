@@ -15,7 +15,9 @@
 
 ## 2. Cross-entropy 与 Perplexity
 
-$$H=-\frac1T\sum_t\log p(x_t|x_{<t}),\quad PPL=e^H.$$
+```math
+H=-\frac1T\sum_t\log p(x_t|x_{<t}),\quad PPL=e^H.
+```
 
 自然对数为nats/token；若用log2则是bits/token，perplexity为2^H。不同tokenizer、语料、上下文长度、BOS/EOS处理、packing和滑窗会影响结果。报告时写出共同评估协议，否则PPL数字不可直接比较。
 

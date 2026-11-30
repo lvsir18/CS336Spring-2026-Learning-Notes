@@ -23,7 +23,9 @@ hash collision理论可能存在，安全要求高时用强hash并对命中做�
 
 将文档转成连续k-word shingles集合A、B：
 
-$$J(A,B)=|A\cap B|/|A\cup B|.$$
+```math
+J(A,B)=|A\cap B|/|A\cup B|.
+```
 
 对全集做均匀随机排列，取每个集合最小元素，两个minhash相同的概率等于Jaccard：它们相同当且仅当并集最先出现的元素属于交集。实际用多个独立hash近似permutations，signature长度m，命中比例估计J。不是把整篇文本hash一次就能估相似。
 
@@ -33,7 +35,9 @@ $$J(A,B)=|A\cap B|/|A\cup B|.$$
 
 将m=b×r个signature分b个bands，每band r行；任一个band完全相同就成为候选。若hash独立近似，候选概率
 
-$$P_{candidate}(s)=1-(1-s^r)^b.$$
+```math
+P_{candidate}(s)=1-(1-s^r)^b.
+```
 
 增加bands提高召回也增候选数；增加rows降低不相似pair候选概率，也可能漏掉目标阈值附近的pair。LSH不是最终相似阈值判定，必须对候选计算真实Jaccard并筛选。调参根据目标相似度与候选规模，而不是随便写20×5。
 

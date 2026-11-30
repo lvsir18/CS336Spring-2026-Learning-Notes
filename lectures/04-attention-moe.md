@@ -15,8 +15,10 @@ FlashAttention 保持 dense softmax 的数学函数，减少 IO 与中间矩阵�
 
 普通 attention 为 `softmax(QKᵀ/√d)V`，softmax 使矩阵重排不能直接进行。若换成核特征映射 `φ`：
 
-$$o_t=\frac{\phi(q_t)^\top S_t}{\phi(q_t)^\top z_t},\quad
-S_t=\sum_{s\le t}\phi(k_s)v_s^\top,\ z_t=\sum_{s\le t}\phi(k_s).$$
+```math
+o_t=\frac{\phi(q_t)^\top S_t}{\phi(q_t)^\top z_t},\quad
+S_t=\sum_{s\le t}\phi(k_s)v_s^\top,\ z_t=\sum_{s\le t}\phi(k_s).
+```
 
 于是 `S_t=S_{t-1}+φ(k_t)v_tᵀ`，decode 维护固定维状态，不必存所有 KV。每步通常有 `O(d_k d_v)` 运算；训练可以用 parallel scan 而非纯 Python 顺序循环。这里的核/归一化变化意味着一般不等于 softmax attention。固定容量状态会将历史压缩，精确找回罕见 key 的能力要单测。
 
@@ -28,7 +30,9 @@ S_t=\sum_{s\le t}\phi(k_s)v_s^\top,\ z_t=\sum_{s\le t}\phi(k_s).$$
 
 输入 token x，经 router 得到专家分数 `s=W_r x`，选择 top-k 集合 `S(x)`：
 
-$$y=\sum_{e\in S(x)}g_e(x)\,\mathrm{FFN}_e(x).$$
+```math
+y=\sum_{e\in S(x)}g_e(x)\,\mathrm{FFN}_e(x).
+```
 
 有 E 个专家时总参数随 E 增长，而每个 token 只激活 k 个，近似 FFN 运算随 k 增长。必须分别报告总参数、每 token 激活参数与共享模块参数。不能把“总 200B、激活 20B”的训练 FLOPs 算成 dense 200B，也不能把显存需求按 20B 算。
 

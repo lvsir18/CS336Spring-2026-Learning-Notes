@@ -23,7 +23,9 @@ Triton program 通常处理一个 tile，而不是让 Python 写一个标量线�
 
 ## 3. 一行 softmax 的稳定实现
 
-$$p_j=e^{x_j-m}/\sum_k e^{x_k-m},\quad m=\max_kx_k.$$
+```math
+p_j=e^{x_j-m}/\sum_k e^{x_k-m},\quad m=\max_kx_k.
+```
 
 一个 program 读取一行，mask 后 max/sum，再写一行，避免多个 kernel 与中间 tensor。padding 的 load `other=-∞`，保证不会进入最大值或指数和。若填 0，在所有真实值为负数的行中会污染 max 与分母。
 

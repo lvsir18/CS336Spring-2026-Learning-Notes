@@ -25,7 +25,9 @@ all-reduce SUM 不自动除 world size，DDP 平均梯度需要除 p。浮点加
 
 对于 p 个 rank、大小 S byte 的 tensor，ring 分 reduce-scatter 与 all-gather，每阶段 p−1 步，每步传 S/p。每 rank 发送总量约 `2(p−1)S/p`，时间近似
 
-$$t\approx2(p-1)\alpha+2\frac{p-1}{p}\frac S\beta.$$
+```math
+t\approx2(p-1)\alpha+2\frac{p-1}{p}\frac S\beta.
+```
 
 α 是一次阶段的延迟，β 是有效带宽。小 tensor 更容易受延迟限制；大 tensor 更容易受带宽限制。实际库可选择树、分层与其他算法，公式是理解趋势的模型，不是实测替代。
 
