@@ -1,3 +1,10 @@
+<p align="center">
+  <a href="https://www.tencentcloud.com/act/pro/cps?intl_cps_key=2f4a8cf72cac09dbb3628515d50f836e" target="_blank" rel="sponsored noopener noreferrer">
+    <img src="https://lvsir18.github.io/assets/img/tencent-cloud-promo.svg" width="100%" alt="腾讯云国际站限时特惠：Lighthouse、CVM 云服务器、云数据库低至 $1.68/月起（推广）">
+  </a>
+</p>
+<p align="center"><sub>推广</sub> · <strong><a href="https://www.tencentcloud.com/act/pro/cps?intl_cps_key=2f4a8cf72cac09dbb3628515d50f836e" target="_blank" rel="sponsored noopener noreferrer">腾讯云国际站热门云产品限时特惠，低至 $1.68/月起 →</a></strong></p>
+
 # Stanford CS336 Spring 2026 · 系统学习笔记
 
 为 [lvsir18](https://github.com/lvsir18) 整理的中文自学材料，面向大模型研发、训练系统和推理工程。以[2026课程官网](https://cs336.stanford.edu/)、[官方讲义/代码](https://github.com/stanford-cs336/lectures)及五份作业为主要依据，社区笔记只辅助核对覆盖范围，正文采用独立表达、推导与工程补充。
